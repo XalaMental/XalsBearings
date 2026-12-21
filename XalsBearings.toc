@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: Xal's Bearings
+## Notes: Shows the way on foot to a goal as a line on the map and the minimap.
+## Version: 0.0.0
+## IconTexture: Interface\AddOns\XalsBearings\Crest
+## OptionalDeps: EllesmereUI, TomTom
+## SavedVariables: BearingsOptions
+## SavedVariablesPerCharacter: BearingsSaved
+## Author: XalaMental
+## X-Curse-Project-ID: 1856834
+
+Unpack.lua
+Doorway.lua
+Distant.lua
+Wayfind.lua
+Course.lua
+Transit.lua
+Highway.lua
+Prefs.lua
+Ribbon.lua
+Pacing.lua
+Navigator.lua
+Pointer.lua
+Attend.lua
+Shifter.lua
+Strokes.lua
+Emblems.lua
+Caption.lua
+Amenities.lua
+Waypoint.lua
+Beacon.lua
+Menu.lua
+Release.lua
+Launch.lua
+Atlas\Atlas.xml
