@@ -1,0 +1,6 @@
+<Bindings>
+	<Binding name="BEARINGS_CLEAR" category="Bearings">Bearings_Binding("clear")</Binding>
+	<Binding name="BEARINGS_PIN" category="Bearings">Bearings_Binding("pin")</Binding>
+	<Binding name="BEARINGS_CURSOR" category="Bearings">Bearings_Binding("cursor")</Binding>
+	<Binding name="BEARINGS_LINE" category="Bearings">Bearings_Binding("line")</Binding>
+</Bindings>
