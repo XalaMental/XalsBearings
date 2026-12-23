@@ -1,5 +1,17 @@
 # Xal's Bearings - Changelog
 
+## 0.0.1 - December 23, 2026
+
+---
+
+I kept finding out I was missing a flight master only when the flight I wanted wasn't on the list. So Bearings now keeps track of the flight masters you've learned and the ones you haven't, and when you walk into a zone where you're missing some, it offers to lead you to them. Thanks for being part of the Xal family.
+
+### 🆕 New
+- A Flights page in the settings window: every flight master for your side, which ones you've learned, and a count
+- A pop-up when you're in a zone with flight masters you haven't learned, asking if you want a route to collect them
+- It asks once a day in each zone, and again the next day if you still haven't learned them
+- Click a flight master in the list to go there, or collect all the ones in a zone one after another
+- A switch to turn the reminder off
 ## 0.0.0 - December 21, 2026
 
 ---
