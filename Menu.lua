@@ -424,6 +424,92 @@ local SECTIONS = {
                 page.counted[#page.counted + 1] = get
             end
         end},
+    {name = "Flights", icon = "IconFlights", unit = "learned", sub = "The flight masters you have learned, and the ones still to find.",
+        card = "Learned\nNot yet\nRoute\nReminder",
+        words = "flights flight masters collection learned unlearned route reminder zone taxi",
+        build = function(page)
+            local Flights = addon.Flights
+            Heading(page, "Collection")
+            Switch(page, "Reminder", "Once a day in each zone, asks if you want a route to the flight masters you have not learned there.",
+                function() return Flights.enabled() end, function(on) Flights.set_enabled(on) end)
+            local summary = CreateFrame("Frame", nil, page.frame)
+            summary:SetSize(ROW_W, 22)
+            local total = Words(summary, "", 13, "text", BOLD)
+            total:SetPoint("TOPLEFT", 36, -2)
+            page.refreshers[#page.refreshers + 1] = function()
+                local learned, all = Flights.zone_counts()
+                total:SetText(learned .. " of " .. all .. " flight masters learned")
+            end
+            Place(page, summary, 16, 10)
+            Heading(page, "Your flight masters")
+            local zones, order = {}, {}
+            for _, entry in ipairs(Flights.list()) do
+                if not zones[entry.zone] then
+                    zones[entry.zone] = {}
+                    order[#order + 1] = entry.zone
+                end
+                table.insert(zones[entry.zone], entry)
+            end
+            table.sort(order)
+            if #order == 0 then
+                Label(page, "No flight master data yet", "Bearings has no flight masters to list for your character.")
+            end
+            for _, zone in ipairs(order) do
+                local head = CreateFrame("Button", nil, page.frame)
+                head:SetSize(ROW_W, 22)
+                local name = Words(head, zone, 13, "text", BOLD)
+                name:SetPoint("LEFT", 10, 0)
+                local go = Words(head, "Route to the ones I need", 11, "mark")
+                go:SetPoint("RIGHT", -8, 0)
+                head:SetScript("OnEnter", function() go:SetTextColor(RGB("text")) end)
+                head:SetScript("OnLeave", function() go:SetTextColor(RGB("mark")) end)
+                head:SetScript("OnClick", function() Flights.collect(zone) end)
+                Place(page, head, 16, 10)
+                for _, entry in ipairs(zones[zone]) do
+                    local row = CreateFrame("Button", nil, page.frame)
+                    row:SetSize(ROW_W, 24)
+                    local back = Fill(row, "row")
+                    back:SetAllPoints()
+                    back:Hide()
+                    local box = CreateFrame("Frame", nil, row)
+                    box:SetSize(14, 14)
+                    box:SetPoint("LEFT", 14, 0)
+                    local face = box:CreateTexture(nil, "BACKGROUND")
+                    face:SetAllPoints()
+                    local paint = Edge(box, "silver")
+                    local tick = box:CreateTexture(nil, "OVERLAY")
+                    tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+                    tick:SetDesaturated(true)
+                    tick:SetPoint("CENTER", 1, 0)
+                    tick:SetSize(19, 19)
+                    local label = Words(row, entry.name, 13, "text")
+                    label:SetPoint("LEFT", 38, 0)
+                    local state = Words(row, "", 11, "desc")
+                    state:SetPoint("RIGHT", -8, 0)
+                    local function learned()
+                        for _, now in ipairs(Flights.list()) do
+                            if now.node == entry.node then return now.learned end
+                        end
+                    end
+                    page.counted[#page.counted + 1] = learned
+                    page.refreshers[#page.refreshers + 1] = function()
+                        local on = learned() and true or false
+                        face:SetColorTexture(RGB(on and "2f8a5a" or "field"))
+                        paint(on and "b5e8cb" or "silver")
+                        tick:SetShown(on)
+                        state:SetText(on and "Learned" or "Click to go there")
+                        state:SetTextColor(RGB(on and "on" or "desc"))
+                    end
+                    row:SetScript("OnEnter", function() back:Show() end)
+                    row:SetScript("OnLeave", function() back:Hide() end)
+                    row:SetScript("OnClick", function()
+                        if not learned() then Flights.go(entry) end
+                    end)
+                    rows[#rows + 1] = {label = (entry.name .. " " .. zone):lower(), mark = function(on) back:SetShown(on) end}
+                    Place(page, row, 16, 2)
+                end
+            end
+        end},
 }
 
 local Show -- defined below
@@ -445,7 +531,11 @@ local function BuildHome()
 
     local holder = CreateFrame("Frame", nil, page.frame)
     holder:SetSize(PAGE_W, 200)
-    local cardW, i = (PAGE_W - 28 - 30) / 4, 0
+    local cards = 0
+    for _, section in ipairs(SECTIONS) do
+        if section.build then cards = cards + 1 end
+    end
+    local cardW, i = (PAGE_W - 28 - 10 * (cards - 1)) / cards, 0
     for _, section in ipairs(SECTIONS) do
         if section.build then
             local other = pages[section.name] or BuildPage(section)
@@ -475,7 +565,7 @@ local function BuildHome()
                 for _, get in ipairs(other.counted) do
                     if get() then on = on + 1 end
                 end
-                count:SetText(on .. " of " .. #other.counted .. " on")
+                count:SetText(on .. " of " .. #other.counted .. " " .. (section.unit or "on"))
             end
             card:SetScript("OnEnter", function() paint("mark") end)
             card:SetScript("OnLeave", function() paint("silver") end)
