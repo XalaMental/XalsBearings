@@ -113,6 +113,22 @@ local function nodeIdsBySlot()
     return nodeBySlot
 end
 
+-- Xal's: every flight master of your side, learned or not (used by Flights.lua)
+function Rides.collection()
+    local list, sideBit = {}, playerSideBit()
+    for map, data in pairs(BearingsRides or {}) do
+        local known = knownFlightNodes(map)
+        for node, row in pairs(type(data.nodes) == "table" and data.nodes or {}) do
+            if (row[4] == 3 or row[4] == sideBit) and type(row[1]) == "string" then
+                local place, zone = row[1]:match("^(.*), ([^,]+)$")
+                list[#list + 1] = {map = map, node = node, name = place or row[1], zone = zone or row[1], x = row[2], y = row[3],
+                        learned = known[node] ~= nil}
+            end
+        end
+    end
+    return list
+end
+
 function Rides.slots(map)
     local slots = {}
     local data = map and BearingsRides and BearingsRides[map]
