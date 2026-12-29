@@ -3373,6 +3373,17 @@ SlashCmdList.BEARINGSROUTE = function(message)
         say(enabled and "shows the Wayfinder." or "hides the Wayfinder.")
     elseif addon.Amenities and addon.Amenities.has(word) then
         addon.Amenities.go(word)
+    elseif word == "save" then
+        addon.Spots.save(argument)
+    elseif word == "spots" then
+        addon.Menu.open_page("Spots")
+    elseif word == "go" then
+        local spot = addon.Spots.find(argument)
+        if spot then
+            addon.Spots.go(spot)
+        else
+            say("has no saved spot called \"" .. argument .. "\". Type /bearings spots to see them.")
+        end
     elseif word == "way" then
         addon.Waypoint.command(argument)
     elseif word == "report" then
