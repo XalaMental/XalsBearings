@@ -11,6 +11,7 @@ A route planner for WoW: Forever. Pick a spot and it leads you there on foot.
 - Follows guides like Polestar and Rested XP
 - Uses your Hearthstone and teleport spells, and can prefer roads or stay out of dangerous areas
 - Keeps a list of the flight masters you have and have not learned, and offers a route to collect the ones you are missing
+- Saves the places you name and takes you back with one click, and remembers the last places you went
 - The Wayfinder: a box of icons that routes you to the nearest inn, repair, flight and more
 - Works with Waypoint UI and TomTom if you have them
 
@@ -19,6 +20,8 @@ A route planner for WoW: Forever. Pick a spot and it leads you there on foot.
 | Command | Action |
 |---|---|
 | `/bearings` | Settings |
+| `/bearings save [name]` | Save the spot you are standing on |
+| `/bearings go [name]` | Go to a saved spot |
 | `/bearings clear` | Clear the route |
 | `/bearings inn` | Go to the nearest inn |
 | `/bearings wayfinder` | Show or hide the Wayfinder |
