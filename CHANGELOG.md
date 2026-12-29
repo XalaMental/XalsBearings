@@ -1,5 +1,16 @@
 # Xal's Bearings - Changelog
 
+## 0.0.2 - December 29, 2026
+
+---
+
+I kept wanting to get back to the same few places, and every time I had to hunt for them on the map all over again. So Bearings can now remember them for you. Stand somewhere, give it a name, and next time it's one click to get back there. It also keeps the last few places you went. Thanks for being part of the Xal family.
+
+### 🆕 New
+- A Spots page in the settings window: save the place you're standing on with a name, go back to it with one click, or delete it
+- Keeps up to 8 saved spots, and the last 5 places you sent yourself to
+- Commands: /bearings save, /bearings go and /bearings spots
+- The Home page cards now sit in rows so all six fit
 ## 0.0.1 - December 23, 2026
 
 ---
