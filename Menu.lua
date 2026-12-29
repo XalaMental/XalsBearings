@@ -510,6 +510,125 @@ local SECTIONS = {
                 end
             end
         end},
+    {name = "Spots", icon = "IconSpots", status = function() return #addon.Spots.list() .. " saved" end, sub = "Places you saved, and the last places you went.",
+        card = "Save a spot\nGo back\nDelete\nRecent",
+        words = "spots saved places save spot recent history bookmark favorite go back name",
+        build = function(page)
+            local Spots = addon.Spots
+            Heading(page, "Save a spot")
+            Label(page, "Stand where you want it", "Give it a name and save. Leave the name empty to use the name of the place.")
+            local entry = CreateFrame("Frame", nil, page.frame)
+            entry:SetSize(ROW_W - 36, 30)
+            local box = CreateFrame("EditBox", nil, entry)
+            box:SetSize(ROW_W - 190, 28)
+            box:SetPoint("LEFT", 0, 0)
+            box:SetAutoFocus(false)
+            box:SetMaxLetters(40)
+            box:SetFont(BODY, 13, "")
+            box:SetTextColor(RGB("text"))
+            box:SetTextInsets(8, 8, 0, 0)
+            local field = Fill(box, "field", "BACKGROUND", 0.92)
+            field:SetAllPoints()
+            local ring = Edge(box, "silver", 1)
+            local hint = Words(box, "Name of this spot", 13, "desc")
+            hint:SetPoint("LEFT", 8, 0)
+            box:SetScript("OnTextChanged", function(self) hint:SetShown(self:GetText() == "") end)
+            box:SetScript("OnEditFocusGained", function() ring("mark") end)
+            box:SetScript("OnEditFocusLost", function() ring("silver") end)
+            box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+            local layout
+            local function save()
+                if Spots.save(box:GetText()) then
+                    box:SetText("")
+                    box:ClearFocus()
+                    layout()
+                end
+            end
+            box:SetScript("OnEnterPressed", save)
+            local saveButton = Button(entry, "Save this spot", save)
+            saveButton:SetPoint("LEFT", box, "RIGHT", 10, 0)
+            Place(page, entry, 52, 10)
+
+            -- the two lists are a fixed set of rows; layout() shows the ones in use
+            local holder = CreateFrame("Frame", nil, page.frame)
+            holder:SetSize(ROW_W, 640)
+            Place(page, holder, 16, 6)
+            local function Row(isRecent)
+                local row = CreateFrame("Button", nil, holder)
+                row:SetSize(ROW_W, 28)
+                local back = Fill(row, "row")
+                back:SetAllPoints()
+                back:Hide()
+                local name = Words(row, "", 13, "text")
+                name:SetPoint("LEFT", 12, 0)
+                name:SetWidth(ROW_W - 150)
+                name:SetJustifyH("LEFT")
+                local go = Words(row, "Go there", 11, "mark")
+                go:SetPoint("RIGHT", isRecent and -10 or -38, 0)
+                row:SetScript("OnEnter", function() back:Show() go:SetTextColor(RGB("text")) end)
+                row:SetScript("OnLeave", function() back:Hide() go:SetTextColor(RGB("mark")) end)
+                row:SetScript("OnClick", function() if row.spot then Spots.go(row.spot) end end)
+                if not isRecent then
+                    local x = CreateFrame("Button", nil, row)
+                    x:SetSize(24, 24)
+                    x:SetPoint("RIGHT", -6, 0)
+                    local mark = Words(x, "x", 15, "desc", BOLD)
+                    mark:SetPoint("CENTER", 0, 1)
+                    x:SetScript("OnEnter", function() mark:SetTextColor(RGB("text")) end)
+                    x:SetScript("OnLeave", function() mark:SetTextColor(RGB("desc")) end)
+                    x:SetScript("OnClick", function()
+                        if row.spot and Spots.delete(row.spot) then layout() end
+                    end)
+                end
+                row.name = name
+                return row
+            end
+            local spotRows, recentRows = {}, {}
+            for i = 1, 8 do spotRows[i] = Row(false) end
+            for i = 1, 5 do recentRows[i] = Row(true) end
+            local savedHead = Words(holder, "Your spots", 15, "text", TITLE)
+            local savedNone = Words(holder, "Nothing saved yet.", 12, "desc")
+            local recentHead = Words(holder, "Recent places", 15, "text", TITLE)
+            local recentNone = Words(holder, "Places you send yourself to will show up here.", 12, "desc")
+            local function fill(rows, list, y)
+                for i, row in ipairs(rows) do
+                    local spot = list[i]
+                    row.spot = spot
+                    row:SetShown(spot ~= nil)
+                    if spot then
+                        row.name:SetText(spot.name)
+                        row:ClearAllPoints()
+                        row:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -y)
+                        y = y + 30
+                    end
+                end
+                return y
+            end
+            function layout()
+                local y = 0
+                savedHead:ClearAllPoints()
+                savedHead:SetPoint("TOPLEFT", holder, "TOPLEFT", 3, -y)
+                y = y + 28
+                local saved = Spots.list()
+                savedNone:SetShown(#saved == 0)
+                savedNone:ClearAllPoints()
+                savedNone:SetPoint("TOPLEFT", holder, "TOPLEFT", 12, -y)
+                if #saved == 0 then y = y + 22 end
+                y = fill(spotRows, saved, y) + 14
+                recentHead:ClearAllPoints()
+                recentHead:SetPoint("TOPLEFT", holder, "TOPLEFT", 3, -y)
+                y = y + 28
+                local recent = Spots.recent()
+                recentNone:SetShown(#recent == 0)
+                recentNone:ClearAllPoints()
+                recentNone:SetPoint("TOPLEFT", holder, "TOPLEFT", 12, -y)
+                if #recent == 0 then y = y + 22 end
+                fill(recentRows, recent, y)
+            end
+            page.refreshers[#page.refreshers + 1] = layout
+            page.y = page.y - 640 + 8 * 30 + 5 * 30 + 150
+            holder:SetHeight(8 * 30 + 5 * 30 + 150)
+        end},
 }
 
 local Show -- defined below
@@ -530,19 +649,21 @@ local function BuildHome()
         function() return Prefs.get("enabled") end, function(on) Prefs.set("enabled", on) end)
 
     local holder = CreateFrame("Frame", nil, page.frame)
-    holder:SetSize(PAGE_W, 200)
     local cards = 0
     for _, section in ipairs(SECTIONS) do
         if section.build then cards = cards + 1 end
     end
-    local cardW, i = (PAGE_W - 28 - 10 * (cards - 1)) / cards, 0
+    local cols = cards > 4 and 3 or cards
+    local rowsOfCards = math.ceil(cards / cols)
+    holder:SetSize(PAGE_W, rowsOfCards * 200 + (rowsOfCards - 1) * 10)
+    local cardW, i = (PAGE_W - 28 - 10 * (cols - 1)) / cols, 0
     for _, section in ipairs(SECTIONS) do
         if section.build then
             local other = pages[section.name] or BuildPage(section)
             other.frame:Hide()
             local card = CreateFrame("Button", nil, holder)
             card:SetSize(cardW, 200)
-            card:SetPoint("TOPLEFT", 14 + i * (cardW + 10), 0)
+            card:SetPoint("TOPLEFT", 14 + (i % cols) * (cardW + 10), -math.floor(i / cols) * 210)
             i = i + 1
             local back = card:CreateTexture(nil, "BACKGROUND")
             back:SetAllPoints()
@@ -561,6 +682,10 @@ local function BuildHome()
             local count = Words(card, "", 11, "on", BOLD)
             count:SetPoint("BOTTOM", 0, 12)
             page.refreshers[#page.refreshers + 1] = function()
+                if section.status then
+                    count:SetText(section.status())
+                    return
+                end
                 local on = 0
                 for _, get in ipairs(other.counted) do
                     if get() then on = on + 1 end
@@ -844,6 +969,16 @@ function Menu.open()
     found = ""
     search:SetText("")
     Show(active)
+end
+
+-- opens the window on one page, like "Spots"
+function Menu.open_page(name)
+    for _, section in ipairs(SECTIONS) do
+        if section.name == name then
+            active = name
+        end
+    end
+    Menu.open()
 end
 
 function Menu.toggle()
