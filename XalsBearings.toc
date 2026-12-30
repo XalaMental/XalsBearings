@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Xal's Bearings
 ## Notes: Shows the way on foot to a goal as a line on the map and the minimap.
-## Version: 0.0.2
+## Version: 0.0.3
 ## IconTexture: Interface\AddOns\XalsBearings\Crest
 ## OptionalDeps: EllesmereUI, TomTom
 ## SavedVariables: BearingsOptions
