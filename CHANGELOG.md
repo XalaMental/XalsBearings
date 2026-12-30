@@ -1,5 +1,15 @@
 # Xal's Bearings - Changelog
 
+## 0.0.3 - December 30, 2026
+
+---
+
+Saving a spot only worked for the place you were standing, which meant walking there first. Now you can just right-click a place on the world map and save it, no walking and no typing commands. Thanks for being part of the Xal family.
+
+### 🆕 New
+- Right-click a place on the world map and choose Save this spot: a small box asks for a name
+- A Save my goal button on the Spots page, to save the place your route is going
+- Saving on top of a spot you already have renames it, even when your list is full
 ## 0.0.2 - December 29, 2026
 
 ---
