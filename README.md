@@ -11,7 +11,7 @@ A route planner for WoW: Forever. Pick a spot and it leads you there on foot.
 - Follows guides like Polestar and Rested XP
 - Uses your Hearthstone and teleport spells, and can prefer roads or stay out of dangerous areas
 - Keeps a list of the flight masters you have and have not learned, and offers a route to collect the ones you are missing
-- Saves the places you name and takes you back with one click, and remembers the last places you went
+- Saves the places you name, even by right-clicking them on the world map, and takes you back with one click
 - The Wayfinder: a box of icons that routes you to the nearest inn, repair, flight and more
 - Works with Waypoint UI and TomTom if you have them
 
