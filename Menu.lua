@@ -516,11 +516,11 @@ local SECTIONS = {
         build = function(page)
             local Spots = addon.Spots
             Heading(page, "Save a spot")
-            Label(page, "Stand where you want it", "Give it a name and save. Leave the name empty to use the name of the place.")
+            Label(page, "Save a place on the map", "Right-click a place on the world map and choose Save this spot. Or stand somewhere and use the buttons below.")
             local entry = CreateFrame("Frame", nil, page.frame)
             entry:SetSize(ROW_W - 36, 30)
             local box = CreateFrame("EditBox", nil, entry)
-            box:SetSize(ROW_W - 190, 28)
+            box:SetSize(ROW_W - 320, 28)
             box:SetPoint("LEFT", 0, 0)
             box:SetAutoFocus(false)
             box:SetMaxLetters(40)
@@ -547,6 +547,14 @@ local SECTIONS = {
             box:SetScript("OnEnterPressed", save)
             local saveButton = Button(entry, "Save this spot", save)
             saveButton:SetPoint("LEFT", box, "RIGHT", 10, 0)
+            local goalButton = Button(entry, "Save my goal", function()
+                if Spots.save_goal(box:GetText()) then
+                    box:SetText("")
+                    box:ClearFocus()
+                    layout()
+                end
+            end)
+            goalButton:SetPoint("LEFT", saveButton, "RIGHT", 8, 0)
             Place(page, entry, 52, 10)
 
             -- the two lists are a fixed set of rows; layout() shows the ones in use
