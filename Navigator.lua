@@ -4007,6 +4007,8 @@ frame:SetScript("OnEvent", function(_, event, buttonOrLogin, reloads, spell)
                 chooseFlightAgain()
             end
         end
+    elseif event == "GLOBAL_MOUSE_DOWN" and not isOff and addon.Spots and addon.Spots.map_click(buttonOrLogin, cursorOnWorldMap()) then
+        return
     elseif event == "GLOBAL_MOUSE_DOWN" and not isOff and buttonOrLogin == "LeftButton" and cursorOnWorldMap() then
         if not (addon.Prefs.held_on_entrance() and setAtEntranceIcon(true)) and addon.Prefs.held(true) then
             setAtWorldMapCursor(not addon.Prefs.click_sets_game_pin())
